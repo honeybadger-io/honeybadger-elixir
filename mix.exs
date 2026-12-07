@@ -122,7 +122,7 @@ defmodule Honeybadger.Mixfile do
 
       # Test dependencies
       {:plug_cowboy, ">= 2.0.0 and < 3.0.0", only: :test},
-      {:test_server, "~> 0.1.18", only: [:test]}
+      {:test_server, "~> 1.0.0", only: [:test]}
     ]
   end
 

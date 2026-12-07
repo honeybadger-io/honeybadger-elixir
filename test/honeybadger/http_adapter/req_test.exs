@@ -10,17 +10,17 @@ defmodule Honeybadger.HTTPAdapter.ReqTest do
 
   describe "request/4" do
     test "handles unreachable host" do
-      TestServer.start()
-      url = TestServer.url()
-      TestServer.stop()
+      TestServer.HTTP.start()
+      url = TestServer.HTTP.url()
+      TestServer.HTTP.stop()
 
       assert {:error, %TransportError{reason: :econnrefused}} =
                Req.request(:get, url, nil, [], retry: false)
     end
 
     test "handles query in URL" do
-      TestServer.add("/get",
-        via: :get,
+      TestServer.HTTP.handle("/get",
+        method: :get,
         to: fn conn ->
           assert conn.query_string == "a=1"
 
@@ -29,12 +29,12 @@ defmodule Honeybadger.HTTPAdapter.ReqTest do
       )
 
       assert {:ok, %HTTPResponse{status: 200}} =
-               Req.request(:get, TestServer.url("/get?a=1"), nil, [], @req_opts)
+               Req.request(:get, TestServer.HTTP.url("/get?a=1"), nil, [], @req_opts)
     end
 
     test "handles POST" do
-      TestServer.add("/post",
-        via: :post,
+      TestServer.HTTP.handle("/post",
+        method: :post,
         to: fn conn ->
           {:ok, body, conn} = Plug.Conn.read_body(conn, [])
           params = URI.decode_query(body)
@@ -53,7 +53,7 @@ defmodule Honeybadger.HTTPAdapter.ReqTest do
       assert {:ok, %HTTPResponse{status: 200}} =
                Req.request(
                  :post,
-                 TestServer.url("/post"),
+                 TestServer.HTTP.url("/post"),
                  "a=1&b=2",
                  [
                    {"content-type", "application/x-www-form-urlencoded"}

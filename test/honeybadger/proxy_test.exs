@@ -4,8 +4,8 @@ defmodule Honeybadger.ProxyTest do
   setup do
     test = self()
 
-    TestServer.add("/v1/notices",
-      via: :post,
+    TestServer.HTTP.handle("/v1/notices",
+      method: :post,
       to: fn conn ->
         send(test, {:received, conn.host, Plug.Conn.get_req_header(conn, "proxy-authorization")})
         Plug.Conn.send_resp(conn, 201, "{}")
@@ -21,7 +21,7 @@ defmodule Honeybadger.ProxyTest do
       # Can't resolve, so the notice only arrives if it goes through the proxy
       origin: "http://honeybadger.invalid",
       http_adapter: Honeybadger.HTTPAdapter.Hackney,
-      proxy: TestServer.url(),
+      proxy: TestServer.HTTP.url(),
       proxy_auth: {"user", "pass"}
     )
 
@@ -37,7 +37,7 @@ defmodule Honeybadger.ProxyTest do
       origin: "http://honeybadger.invalid",
       http_adapter:
         {Honeybadger.HTTPAdapter.Hackney,
-         [proxy: TestServer.url(), proxy_auth: {"adapter", "pass"}]},
+         [proxy: TestServer.HTTP.url(), proxy_auth: {"adapter", "pass"}]},
       proxy: "http://proxy.invalid:8080",
       proxy_auth: {"config", "pass"}
     )
@@ -51,7 +51,7 @@ defmodule Honeybadger.ProxyTest do
   test "ignores proxy config with the Req adapter" do
     restart_with_config(
       exclude_envs: [],
-      origin: TestServer.url(),
+      origin: TestServer.HTTP.url(),
       http_adapter: Honeybadger.HTTPAdapter.Req,
       proxy: "http://proxy.invalid:8080",
       proxy_auth: {"user", "pass"}
