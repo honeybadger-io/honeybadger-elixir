@@ -6,16 +6,16 @@ defmodule Honeybadger.HTTPAdapter.HackneyTest do
 
   describe "request/4" do
     test "handles unreachable host" do
-      TestServer.start()
-      url = TestServer.url()
-      TestServer.stop()
+      TestServer.HTTP.start()
+      url = TestServer.HTTP.url()
+      TestServer.HTTP.stop()
 
       assert {:error, :econnrefused} = Hackney.request(:get, url, nil, [])
     end
 
     test "handles query in URL" do
-      TestServer.add("/get",
-        via: :get,
+      TestServer.HTTP.handle("/get",
+        method: :get,
         to: fn conn ->
           assert conn.query_string == "a=1"
 
@@ -24,12 +24,12 @@ defmodule Honeybadger.HTTPAdapter.HackneyTest do
       )
 
       assert {:ok, %HTTPResponse{status: 200}} =
-               Hackney.request(:get, TestServer.url("/get?a=1"), nil, [])
+               Hackney.request(:get, TestServer.HTTP.url("/get?a=1"), nil, [])
     end
 
     test "handles POST" do
-      TestServer.add("/post",
-        via: :post,
+      TestServer.HTTP.handle("/post",
+        method: :post,
         to: fn conn ->
           {:ok, body, conn} = Plug.Conn.read_body(conn, [])
           params = URI.decode_query(body)
@@ -48,7 +48,7 @@ defmodule Honeybadger.HTTPAdapter.HackneyTest do
       )
 
       assert {:ok, %HTTPResponse{status: 200}} =
-               Hackney.request(:post, TestServer.url("/post"), "a=1&b=2", [
+               Hackney.request(:post, TestServer.HTTP.url("/post"), "a=1&b=2", [
                  {"content-type", "application/x-www-form-urlencoded"}
                ])
     end
